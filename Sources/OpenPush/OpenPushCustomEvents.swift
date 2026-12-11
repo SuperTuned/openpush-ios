@@ -83,7 +83,7 @@ extension OpenPush {
                 flushWork = nil; retryWork = nil; inFlightKey = nil
                 inFlightCount = 0; attempt = 1
                 loadedKey = key; pending = []
-                guard let text = UserDefaults.standard.string(forKey: key),
+                guard let text = OpenPushDefaults.string(forKey: key),
                       let data = text.data(using: .utf8),
                       let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
                 else { return }
@@ -94,10 +94,10 @@ extension OpenPush {
         private func persistLocked() {
             guard let key = loadedKey else { return }
             if pending.isEmpty {
-                UserDefaults.standard.removeObject(forKey: key)
+                OpenPushDefaults.removeObject(forKey: key)
             } else if let data = try? JSONSerialization.data(withJSONObject: pending),
                       let text = String(data: data, encoding: .utf8) {
-                UserDefaults.standard.set(text, forKey: key)
+                OpenPushDefaults.set(text, forKey: key)
             }
         }
 
@@ -180,7 +180,7 @@ extension OpenPush {
                 loadedKey = nil
                 pending = []
                 if let previousTokenKey {
-                    UserDefaults.standard.removeObject(
+                    OpenPushDefaults.removeObject(
                         forKey: previousTokenKey + ".customEvents")
                 }
             }

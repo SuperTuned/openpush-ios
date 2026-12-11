@@ -317,11 +317,11 @@ public enum OpenPush {
                     // workspace with a history, and erasing it here would throw
                     // away state this switch was never told to touch.
                     if let leaving = previous?.tokenKey {
-                        UserDefaults.standard.removeObject(
+                        OpenPushDefaults.removeObject(
                             forKey: State.sessionKey(forTokenKey: leaving))
-                        UserDefaults.standard.removeObject(
+                        OpenPushDefaults.removeObject(
                             forKey: State.liveActivityTypesKey(forTokenKey: leaving))
-                        UserDefaults.standard.removeObject(
+                        OpenPushDefaults.removeObject(
                             forKey: LiveActivityExecutor.storageKey(forTokenKey: leaving))
                     }
                     // Entering a workspace has to read that workspace back,
@@ -363,7 +363,7 @@ public enum OpenPush {
                 restoreLiveActivityTypesLocked(tokenKey: tokenKey)
                 // `attach` looked for the cached token while the file was still
                 // unreadable and found nothing. It is there now.
-                if token == nil { token = UserDefaults.standard.string(forKey: tokenKey) }
+                if token == nil { token = OpenPushDefaults.string(forKey: tokenKey) }
                 persistSessionLocked()
                 persistLiveActivityTypesLocked()
                 return (true, discarding, sharedStateLocked())
@@ -428,7 +428,7 @@ public enum OpenPush {
                 token = value
                 return (configuration?.tokenKey, sharedStateLocked())
             }
-            if persist, let key { UserDefaults.standard.set(value, forKey: key) }
+            if persist, let key { OpenPushDefaults.set(value, forKey: key) }
             // Outside the lock: an App Group write goes through UserDefaults and has
             // no business happening while `State` is held.
             if persist, let mirror {
@@ -1067,11 +1067,11 @@ public enum OpenPush {
             guard !sessionRestorePending,
                   let tokenKey = configuration?.tokenKey else { return }
             let key = State.liveActivityTypesKey(forTokenKey: tokenKey)
-            if liveActivityTypes.isEmpty { UserDefaults.standard.removeObject(forKey: key) }
-            else { UserDefaults.standard.set(liveActivityTypes, forKey: key) }
+            if liveActivityTypes.isEmpty { OpenPushDefaults.removeObject(forKey: key) }
+            else { OpenPushDefaults.set(liveActivityTypes, forKey: key) }
         }
         private func restoreLiveActivityTypesLocked(tokenKey: String) {
-            let stored = UserDefaults.standard.dictionary(
+            let stored = OpenPushDefaults.dictionary(
                 forKey: State.liveActivityTypesKey(forTokenKey: tokenKey)) as? [String: String]
             liveActivityTypes = (stored ?? [:]).merging(liveActivityTypes) { _, staged in staged }
         }
@@ -1182,14 +1182,14 @@ public enum OpenPush {
                 if identityAwaitsAuthHash { plist["identityVerified"] = true }
             }
             if plist.isEmpty {
-                UserDefaults.standard.removeObject(forKey: key)
+                OpenPushDefaults.removeObject(forKey: key)
             } else {
-                UserDefaults.standard.set(plist, forKey: key)
+                OpenPushDefaults.set(plist, forKey: key)
             }
         }
 
         private func restoreSessionLocked(tokenKey: String) {
-            let stored = UserDefaults.standard.dictionary(
+            let stored = OpenPushDefaults.dictionary(
                 forKey: State.sessionKey(forTokenKey: tokenKey)) ?? [:]
             // A login or logout during the window already decided who this install
             // belongs to. The rest of the blob — the subscription row, the status
@@ -1529,7 +1529,7 @@ public enum OpenPush {
         }
         observeBackgrounding()
         if currentToken == nil,
-           let cached = UserDefaults.standard.string(forKey: configuration.tokenKey) {
+           let cached = OpenPushDefaults.string(forKey: configuration.tokenKey) {
             state.setToken(cached, persist: false)
         }
         // After the cached token is restored, so an extension launched before the

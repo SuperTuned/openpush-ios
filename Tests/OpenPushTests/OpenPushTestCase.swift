@@ -68,6 +68,8 @@ class OpenPushTestCase: XCTestCase {
 
     override class func setUp() {
         super.setUp()
+        // the tests read UserDefaults right after an SDK call (OpenPushDefaults)
+        OpenPushDefaults.writesInline = true
         UserDefaults.standard.removeObject(forKey: sharedSessionKey)
         UserDefaults.standard.removeObject(forKey: sharedTokenKey)
         UserDefaults.standard.removeObject(forKey: sharedLiveActivityTypesKey)

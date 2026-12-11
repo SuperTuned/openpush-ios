@@ -4,6 +4,16 @@ All notable changes to `openpush-ios` will be documented in this file.
 
 The project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A freeze at launch in SwiftUI apps that use `@AppStorage`. The SDK saved to `UserDefaults`
+  while holding an internal lock; the save notifies SwiftUI on the saving thread, which waits for
+  the main thread, and a main-thread call into the SDK at that moment (`OpenPush.isInitialized`
+  is enough) waited for the lock for good. The SDK's saves now happen on a queue of their own,
+  outside its locks.
+
 ## 1.2.2
 
 First public release.

@@ -93,9 +93,9 @@ extension OpenPush {
             withLock {
                 let cancelled = clearLocked()
                 if let previousTokenKey {
-                    UserDefaults.standard.removeObject(
+                    OpenPushDefaults.removeObject(
                         forKey: Self.pendingKey(forTokenKey: previousTokenKey))
-                    UserDefaults.standard.removeObject(
+                    OpenPushDefaults.removeObject(
                         forKey: Self.idsKey(forTokenKey: previousTokenKey))
                 }
                 return cancelled
@@ -328,10 +328,10 @@ extension OpenPush {
 
         private static func store<T: Encodable>(_ value: T?, forKey key: String) {
             guard let value, let data = try? JSONEncoder().encode(value) else {
-                UserDefaults.standard.removeObject(forKey: key)
+                OpenPushDefaults.removeObject(forKey: key)
                 return
             }
-            UserDefaults.standard.set(data, forKey: key)
+            OpenPushDefaults.set(data, forKey: key)
         }
     }
 }

@@ -92,7 +92,7 @@ extension OpenPush {
                     items.removeAll(); completions.removeAll(); lastSubscriptionID = nil
                 }
                 for key in Set([previous, Self.storageKey(forTokenKey: tokenKey)].compactMap { $0 }) {
-                    UserDefaults.standard.removeObject(forKey: key)
+                    OpenPushDefaults.removeObject(forKey: key)
                 }
             }
         }
@@ -280,13 +280,13 @@ extension OpenPush {
             let payload = snapshot.0.reduce(into: [String: [String: LiveActivityRequest]]()) {
                 $0[$1.key.rawValue] = $1.value
             }
-            if payload.allSatisfy({ $0.value.isEmpty }) { UserDefaults.standard.removeObject(forKey: key) }
-            else if let data = try? JSONEncoder().encode(payload) { UserDefaults.standard.set(data, forKey: key) }
+            if payload.allSatisfy({ $0.value.isEmpty }) { OpenPushDefaults.removeObject(forKey: key) }
+            else if let data = try? JSONEncoder().encode(payload) { OpenPushDefaults.set(data, forKey: key) }
         }
 
         private func load() {
             guard let key = lock.withLock({ storageKey }),
-                  let data = UserDefaults.standard.data(forKey: key),
+                  let data = OpenPushDefaults.data(forKey: key),
                   let payload = try? JSONDecoder().decode(
                     [String: [String: LiveActivityRequest]].self, from: data) else { return }
             let at = Date()
