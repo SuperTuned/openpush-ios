@@ -643,7 +643,7 @@ extension OpenPush {
             // The caller read this out of `State` before taking this lock, which
             // is the only way the engine is allowed to learn it.
             cachedTokenKey = tokenKey
-            guard let data = UserDefaults.standard.data(forKey: key(tokenKey)),
+            guard let data = OpenPushDefaults.data(forKey: key(tokenKey)),
                   let decoded = try? JSONDecoder().decode(IamPersistedState.self, from: data) else { return }
             // The latch only ever means "this presentation is already counted",
             // so only the message actually on screen may keep it. Anything else
@@ -693,7 +693,7 @@ extension OpenPush {
         private func persist() {
             guard let tokenKey = cachedTokenKey,
                   let data = try? JSONEncoder().encode(state) else { return }
-            UserDefaults.standard.set(data, forKey: key(tokenKey))
+            OpenPushDefaults.set(data, forKey: key(tokenKey))
         }
 
         /// A different workspace is a different audience: nothing the previous
@@ -743,7 +743,7 @@ extension OpenPush {
                 }
             pending.forEach { $0.cancel() }
             if let previousTokenKey {
-                UserDefaults.standard.removeObject(forKey: key(previousTokenKey))
+                OpenPushDefaults.removeObject(forKey: key(previousTokenKey))
             }
             dismiss()
         }
@@ -781,7 +781,7 @@ extension OpenPush {
             }
             pending.forEach { $0.cancel() }
             if let tokenKey {
-                UserDefaults.standard.removeObject(forKey: key(tokenKey))
+                OpenPushDefaults.removeObject(forKey: key(tokenKey))
             }
         }
     }

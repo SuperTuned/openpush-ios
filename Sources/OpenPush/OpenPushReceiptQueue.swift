@@ -116,7 +116,7 @@ extension OpenPush {
         }
 
         private static func storedRows(forKey key: String) -> [[String: Any]] {
-            guard let text = UserDefaults.standard.string(forKey: key),
+            guard let text = OpenPushDefaults.string(forKey: key),
                   let data = text.data(using: .utf8),
                   let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
             else { return [] }
@@ -124,7 +124,7 @@ extension OpenPush {
         }
 
         private static func storedIdentifiers(forKey key: String) -> [String] {
-            guard let text = UserDefaults.standard.string(forKey: key),
+            guard let text = OpenPushDefaults.string(forKey: key),
                   let data = text.data(using: .utf8),
                   let ids = try? JSONSerialization.jsonObject(with: data) as? [String]
             else { return [] }
@@ -140,10 +140,10 @@ extension OpenPush {
 
         private func write(_ value: Any, forKey key: String, isEmpty: Bool) {
             if isEmpty {
-                UserDefaults.standard.removeObject(forKey: key)
+                OpenPushDefaults.removeObject(forKey: key)
             } else if let data = try? JSONSerialization.data(withJSONObject: value),
                       let text = String(data: data, encoding: .utf8) {
-                UserDefaults.standard.set(text, forKey: key)
+                OpenPushDefaults.set(text, forKey: key)
             }
         }
 
@@ -236,9 +236,9 @@ extension OpenPush {
                 pending = []
                 sent = []
                 if let previousTokenKey {
-                    UserDefaults.standard.removeObject(
+                    OpenPushDefaults.removeObject(
                         forKey: Self.storageKey(forTokenKey: previousTokenKey))
-                    UserDefaults.standard.removeObject(
+                    OpenPushDefaults.removeObject(
                         forKey: Self.sentKey(forTokenKey: previousTokenKey))
                 }
                 return cancelled
